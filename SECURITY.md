@@ -34,7 +34,7 @@ Only the latest code on the `main` branch is supported.
 
 If you deploy Mindmesh yourself:
 
-- keep `server/.env` private and never commit it,
+- keep `backend/.env` private and never commit it,
 - use long random values for both JWT secrets,
 - serve over HTTPS and set `NODE_ENV=production`,
 - keep dependencies up to date (`npm audit --omit=dev`).

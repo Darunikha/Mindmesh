@@ -5,7 +5,7 @@ import express from 'express';
 import helmet from 'helmet';
 
 /**
- * Serves the built React app (client/dist) from the API server, so the whole product runs on
+ * Serves the built React app (frontend/dist) from the API server, so the whole product runs on
  * one origin in production: the SameSite=Strict refresh cookie works without a proxy setup.
  *
  * The page gets its own Content-Security-Policy. The only inline script (the pre-paint theme

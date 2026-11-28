@@ -56,7 +56,7 @@ services:
       MAIL_FROM: ${MAIL_FROM:-}
       APP_URL: ${APP_URL:-}
     volumes:
-      - mindmesh-uploads:/app/server/uploads
+      - mindmesh-uploads:/app/backend/uploads
 
 volumes:
   mindmesh-db:

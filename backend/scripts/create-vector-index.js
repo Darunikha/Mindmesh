@@ -1,6 +1,6 @@
 /**
  * Creates (or reports) the MongoDB Atlas Vector Search index used for semantic retrieval.
- * Usage: npm run vector-index -w server
+ * Usage: npm run vector-index -w backend
  * Requires MONGODB_URI to point at an Atlas cluster (M0 free tier works) and an embedding
  * provider so the vector dimensions are known.
  */

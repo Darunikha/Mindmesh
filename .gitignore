@@ -2,7 +2,7 @@ node_modules/
 dist/
 .env
 .env.local
-server/uploads/
+backend/uploads/
 *.log
 .DS_Store
 coverage/

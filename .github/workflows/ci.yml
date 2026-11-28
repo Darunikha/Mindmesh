@@ -31,10 +31,10 @@ jobs:
         run: npm run lint
 
       - name: API tests
-        run: npm test -w server
+        run: npm test -w backend
 
       - name: Component tests
-        run: npm test -w client
+        run: npm test -w frontend
 
       - name: Production build
         run: npm run build

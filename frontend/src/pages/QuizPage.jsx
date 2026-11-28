@@ -41,7 +41,7 @@ function Setup({ initialResource, onStarted }) {
       onStarted(quiz);
     } catch (err) {
       setError(err.message);
-      if (err.code === 'AI_NOT_CONFIGURED') toast.info('Add your Anthropic API key to server/.env to use quizzes.');
+      if (err.code === 'AI_NOT_CONFIGURED') toast.info('Add your Anthropic API key to backend/.env to use quizzes.');
     } finally {
       setStarting(false);
     }

@@ -4,7 +4,7 @@
 version: 2
 
 updates:
-  # JavaScript packages for the whole repo. The root lockfile covers both workspaces (client and server).
+  # JavaScript packages for the whole repo. The root lockfile covers both workspaces (frontend and backend).
   - package-ecosystem: npm
     directory: /
     schedule:

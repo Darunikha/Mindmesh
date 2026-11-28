@@ -5,7 +5,7 @@ import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default [
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', 'server/uploads/**', 'ui-report/**'] },
+  { ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', 'backend/uploads/**', 'ui-report/**'] },
 
   js.configs.recommended,
   {
@@ -20,7 +20,7 @@ export default [
 
   // Server and repo tooling run in Node.
   {
-    files: ['server/**/*.js', 'scripts/**/*.{js,mjs}', 'client/vite.config.js', 'eslint.config.mjs'],
+    files: ['backend/**/*.js', 'scripts/**/*.{js,mjs}', 'frontend/vite.config.js', 'eslint.config.mjs'],
     languageOptions: { globals: globals.node },
   },
   // The UI check script also contains functions that run inside the browser page.
@@ -28,7 +28,7 @@ export default [
 
   // The website runs in the browser.
   {
-    files: ['client/src/**/*.{js,jsx}'],
+    files: ['frontend/src/**/*.{js,jsx}'],
     languageOptions: { globals: globals.browser, parserOptions: { ecmaFeatures: { jsx: true } } },
     plugins: { 'react-hooks': reactHooks },
     rules: {
@@ -37,6 +37,6 @@ export default [
     },
   },
   // Tests run in Node and also use browser objects (jsdom).
-  { files: ['client/src/**/*.test.{js,jsx}', 'client/src/test/**'], languageOptions: { globals: { ...globals.browser, ...globals.node } } },
-  { files: ['client/public/sw.js'], languageOptions: { sourceType: 'script', globals: globals.serviceworker } },
+  { files: ['frontend/src/**/*.test.{js,jsx}', 'frontend/src/test/**'], languageOptions: { globals: { ...globals.browser, ...globals.node } } },
+  { files: ['frontend/public/sw.js'], languageOptions: { sourceType: 'script', globals: globals.serviceworker } },
 ];

@@ -8,11 +8,11 @@ You need Node.js 20.19 or later (developed on 24) and npm 10 or later.
 
 ```bash
 npm install
-cp server/.env.example server/.env     # then set the two JWT secrets (see the README)
+cp backend/.env.example backend/.env     # then set the two JWT secrets (see the README)
 npm run dev                            # API on :4000, web app on :5173
 ```
 
-For a first run, set `USE_IN_MEMORY_DB=true` in `server/.env` so no database is needed. Data is lost when the server stops. The AI features need API keys, but everything else works without them.
+For a first run, set `USE_IN_MEMORY_DB=true` in `backend/.env` so no database is needed. Data is lost when the server stops. The AI features need API keys, but everything else works without them.
 
 ## Checks to run before opening a pull request
 
@@ -29,9 +29,9 @@ CI runs the tests and the build on every push and pull request.
 
 ## How the code is organised
 
-- **Backend (`server/src/modules/<feature>/`)**: each feature has `*.routes.js` (HTTP and validation) and `*.service.js` (the logic). Keep controllers thin and put logic in the service.
-- **Frontend (`client/src/`)**: pages in `pages/`, shared pieces in `components/`, server calls in `api/`.
-- **AI (`server/src/ai/`)**: chat and embedding providers sit behind small adapters, so nothing outside that folder imports a vendor SDK.
+- **Backend (`backend/src/modules/<feature>/`)**: each feature has `*.routes.js` (HTTP and validation) and `*.service.js` (the logic). Keep controllers thin and put logic in the service.
+- **Frontend (`frontend/src/`)**: pages in `pages/`, shared pieces in `components/`, server calls in `api/`.
+- **AI (`backend/src/ai/`)**: chat and embedding providers sit behind small adapters, so nothing outside that folder imports a vendor SDK.
 
 ## Rules that matter most
 
@@ -44,7 +44,7 @@ CI runs the tests and the build on every push and pull request.
 
 ## Tests
 
-- API tests live in `server/tests/` and use `node:test`, supertest and an in-memory MongoDB. AI providers are replaced by **test doubles** (`tests/fakeProviders.js`), so no keys are needed and tests prove the surrounding logic, not AI quality.
+- API tests live in `backend/tests/` and use `node:test`, supertest and an in-memory MongoDB. AI providers are replaced by **test doubles** (`tests/fakeProviders.js`), so no keys are needed and tests prove the surrounding logic, not AI quality.
 - Component tests sit next to the code as `*.test.jsx` and use Vitest and Testing Library.
 - New behaviour needs a test. A bug fix needs a test that fails without the fix.
 

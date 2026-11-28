@@ -34,7 +34,7 @@ const schema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
-  CLIENT_DIST: z.string().default('../client/dist'),
+  CLIENT_DIST: z.string().default('../frontend/dist'),
   API_RATE_LIMIT_PER_MIN: z.coerce.number().int().min(60).max(100000).default(1200),
 
   // Email, used for password reset. Any SMTP service works.
@@ -96,7 +96,7 @@ const parsed = schema.safeParse(process.env);
 if (!parsed.success) {
   const details = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
   console.error(
-    `\n[mindmesh] Invalid environment configuration:\n${details}\n\nCopy server/.env.example to server/.env and fill in the values.\n`
+    `\n[mindmesh] Invalid environment configuration:\n${details}\n\nCopy backend/.env.example to backend/.env and fill in the values.\n`
   );
   process.exit(1);
 }

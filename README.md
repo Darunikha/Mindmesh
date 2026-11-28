@@ -86,11 +86,11 @@ Each theme has its own typography, surfaces, navigation and component shapes, no
 
 ```bash
 npm install                                  # installs both workspaces
-cp server/.env.example server/.env           # then edit it, see below
+cp backend/.env.example backend/.env           # then edit it, see below
 npm run dev                                  # API on :4000, web app on :5173
 ```
 
-Open <http://localhost:5173>. The minimum `server/.env` for local development is:
+Open <http://localhost:5173>. The minimum `backend/.env` for local development is:
 
 ```
 JWT_ACCESS_SECRET=<48+ random characters>
@@ -102,18 +102,18 @@ Generate each secret with `node -e "console.log(require('crypto').randomBytes(48
 
 | Command (repo root) | Purpose |
 | --- | --- |
-| `npm run dev` | Runs the API (restarts when code in `server/src` changes; restart it yourself after editing `server/.env`) and the Vite dev server together |
+| `npm run dev` | Runs the API (restarts when code in `backend/src` changes; restart it yourself after editing `backend/.env`) and the Vite dev server together |
 | `npm test` | Runs the API tests, then the frontend component tests |
 | `npm run lint` | Checks the whole repo for mistakes such as undefined names, unused code and misused React hooks (ESLint) |
 | `npm start` | Production mode: builds the frontend, then serves it and the API from one server |
-| `npm run build` | Builds the frontend to `client/dist` |
+| `npm run build` | Builds the frontend to `frontend/dist` |
 | `npm run check:ui` | Visual, responsive and accessibility check (needs `npm run dev` running; see [Testing](#testing-and-quality-checks)) |
-| `npm run vector-index -w server` | Creates the Atlas Vector Search index |
-| `node scripts/make-icons.mjs` | Regenerates the app icons in `client/public/icons` (only needed if the logo changes) |
+| `npm run vector-index -w backend` | Creates the Atlas Vector Search index |
+| `node scripts/make-icons.mjs` | Regenerates the app icons in `frontend/public/icons` (only needed if the logo changes) |
 
 ## Configuration
 
-All configuration lives in `server/.env`. It is validated at boot, and the server exits with a clear message if anything is missing or invalid. [`server/.env.example`](server/.env.example) documents every variable.
+All configuration lives in `backend/.env`. It is validated at boot, and the server exits with a clear message if anything is missing or invalid. [`backend/.env.example`](backend/.env.example) documents every variable.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ All configuration lives in `server/.env`. It is validated at boot, and the serve
 | `PORT` | `4000` | API port |
 | `CLIENT_ORIGIN` | `http://localhost:5173` | Comma-separated CORS allow-list |
 | `TRUST_PROXY` | `false` | Set to `true` behind a reverse proxy (for correct client IPs and rate limits) |
-| `SERVE_CLIENT` / `CLIENT_DIST` | `false` / `../client/dist` | Serve the built web app from the API server (single origin; use in production after `npm run build`) |
+| `SERVE_CLIENT` / `CLIENT_DIST` | `false` / `../frontend/dist` | Serve the built web app from the API server (single origin; use in production after `npm run build`) |
 | `API_RATE_LIMIT_PER_MIN` | `1200` | General per-IP ceiling. Sign-in, uploads, AI and other sensitive routes have stricter limits. |
 | `MONGODB_URI` | — | MongoDB connection string |
 | `USE_IN_MEMORY_DB` | `false` | Dev only: an ephemeral database. **Data is lost on restart.** |
@@ -147,7 +147,7 @@ All configuration lives in `server/.env`. It is validated at boot, and the serve
 | `RAG_TOP_K` / `RAG_MIN_SCORE` | `8` / `0.3` | Passages per answer, and the semantic similarity floor |
 | `GRAPH_SUGGEST_MIN_EMBEDDING` / `GRAPH_SUGGEST_MIN_KEYWORD` | `0.6` / `0.12` | Similarity floors for connection suggestions |
 
-Client (optional, `client/.env`): `VITE_API_URL` overrides the API base URL (default `/api`), and `VITE_API_PROXY` changes the dev proxy target.
+Client (optional, `frontend/.env`): `VITE_API_URL` overrides the API base URL (default `/api`), and `VITE_API_PROXY` changes the dev proxy target.
 
 ## Database setup
 
@@ -164,7 +164,7 @@ Email is only used for **Forgot password?**. Any service that offers SMTP works.
 | Development | The email, including the reset link, is printed in the server window, so you can try it with no account |
 | Production | Password reset is switched off, and the page says so |
 
-To send real email, add these to `server/.env` (or the root `.env` for Docker Compose) and restart:
+To send real email, add these to `backend/.env` (or the root `.env` for Docker Compose) and restart:
 
 ```
 SMTP_HOST=smtp.gmail.com
@@ -189,13 +189,13 @@ APP_URL=https://notes.example.com     # only if it differs from CLIENT_ORIGIN
 
 API keys are read only by the server and are never sent to the browser. **Settings → AI assistant** shows what is configured.
 
-To add another provider, implement the small adapter interface in `server/src/ai/` (`streamChat` and `completeJson` for chat, `embed` for embeddings), call `registerChatProvider` or `registerEmbeddingProvider`, and select it with `AI_PROVIDER` or `EMBEDDING_PROVIDER`.
+To add another provider, implement the small adapter interface in `backend/src/ai/` (`streamChat` and `completeJson` for chat, `embed` for embeddings), call `registerChatProvider` or `registerEmbeddingProvider`, and select it with `AI_PROVIDER` or `EMBEDDING_PROVIDER`.
 
 ## Vector search configuration
 
 With `VECTOR_SEARCH=auto` (the default), Mindmesh uses **MongoDB Atlas Vector Search** (`$vectorSearch`) when it is available, and otherwise computes **exact cosine similarity in-process** over the requesting user's own vectors. In-process search uses a per-user, LRU-cached set of vectors that is invalidated whenever that user's content changes. Local and in-memory MongoDB therefore need no extra setup, and exact search is fast at personal-library scale.
 
-To use Atlas, point `MONGODB_URI` at Atlas, configure an embedding provider, and run `npm run vector-index -w server` once. It creates this index on the `chunks` collection:
+To use Atlas, point `MONGODB_URI` at Atlas, configure an embedding provider, and run `npm run vector-index -w backend` once. It creates this index on the `chunks` collection:
 
 ```json
 { "name": "chunk_embedding_index", "type": "vectorSearch",
@@ -210,10 +210,10 @@ To use Atlas, point `MONGODB_URI` at Atlas, configure an embedding provider, and
 
 ## File storage
 
-- **Where files go:** uploads are stored on local disk under `UPLOAD_DIR/<userId>/<random>.<ext>`. The default is `server/uploads`, which is gitignored. Client filenames are kept only as metadata.
+- **Where files go:** uploads are stored on local disk under `UPLOAD_DIR/<userId>/<random>.<ext>`. The default is `backend/uploads`, which is gitignored. Client filenames are kept only as metadata.
 - **How they're served:** only through an authenticated, ownership-checked route, with `Content-Security-Policy: sandbox`. HTML and text uploads are always served as `text/plain`.
 - **Cleanup:** deleting an item or an account removes its files.
-- **Hosting:** for multi-server or serverless hosting, replace `server/src/processing/storage.js` with an object-store (S3/GCS) implementation. Its interface is small: move into storage, open a stream, remove.
+- **Hosting:** for multi-server or serverless hosting, replace `backend/src/processing/storage.js` with an object-store (S3/GCS) implementation. Its interface is small: move into storage, open a stream, remove.
 
 ## Text recognition (OCR)
 
@@ -229,7 +229,7 @@ Images (PNG, JPEG, WebP) and PDF pages without selectable text are read with [Te
 
 ```
 mindmesh/
-├── client/                    React SPA
+├── frontend/                  React SPA
 │   └── src/
 │       ├── api/               fetch client (token refresh, SSE streaming, uploads with progress)
 │       ├── context/           Auth · Theme · Toast · Library (collections and tags)
@@ -237,7 +237,7 @@ mindmesh/
 │       ├── components/        ui · layout · theme · library · editor · chat · graph · discovery
 │       ├── hooks/             useForm · useAutosave · usePreferences · useProcessingPoll
 │       └── pages/             auth · onboarding · home · vault · collections · assistant · search · graph · timeline · settings
-├── server/
+├── backend/
 │   └── src/
 │       ├── config/            env (Zod-validated), db
 │       ├── models/            User Session Resource Chunk Collection Tag Conversation Message Connection Activity SearchHistory GraphLayout Flashcard Quiz
@@ -246,7 +246,7 @@ mindmesh/
 │       ├── processing/        storage · fileTypes · extractors · ocr · chunker · linkFetcher · queue · processor · embedder
 │       └── ai/                providers (registry) · anthropic · embeddings · vectorSearch · vectorCache · retrieval · prompts
 ├── scripts/ui-check.mjs       Playwright + axe-core UI/accessibility check
-└── server/tests, client/src/**/*.test.jsx
+└── backend/tests, frontend/src/**/*.test.jsx
 ```
 
 **Data flow for an upload:**
@@ -284,7 +284,7 @@ mindmesh/
 **Timeline:** an `Activity` log written by the services. Existing history is backfilled once without duplicates (flashcard sessions and quizzes are recorded from when they were introduced onward), and per-day summaries are bucketed in the viewer's time zone. Flashcard reviews are grouped into sessions (reviews within 6 hours of each other are one entry) so the log isn't flooded, and a quiz is logged once, when it is finished.
 
 **Themes:**
-- Every colour, font, radius and shadow is a CSS variable set per `[data-theme]` in `client/src/themes/themes.css`, then mapped into Tailwind.
+- Every colour, font, radius and shadow is a CSS variable set per `[data-theme]` in `frontend/src/themes/themes.css`, then mapped into Tailwind.
 - `library:`, `studio:` and `lab:` variants plus a few `mm-*` component classes give each theme its own structure (catalogue cards, colour-blocked modules, instrument readouts; different navigation, editor typography and graph nodes).
 - Switching themes only changes `<html data-theme>`, so no state is lost.
 
@@ -301,14 +301,14 @@ mindmesh/
 | Link fetching (SSRF) | http/https only; DNS answers checked at connect time (private, loopback, link-local and metadata ranges blocked, which also defeats DNS rebinding); redirects re-validated; timeouts and byte caps; robots.txt honoured |
 | Abuse | Per-IP and per-user rate limits (sign-in, sensitive account actions, uploads and links, chat, suggestions); a configurable general ceiling |
 | Transport and errors | helmet, a CORS allow-list, a 2 MB JSON limit; errors return `{ error: { message, code } }` without stack traces |
-| Secrets | Only in `server/.env` (gitignored); never sent to the client; `/api/ai/status` reports configuration without keys |
+| Secrets | Only in `backend/.env` (gitignored); never sent to the client; `/api/ai/status` reports configuration without keys |
 
 ## Testing and quality checks
 
 ```bash
 npm test                    # API tests (149) + frontend tests (428)
-npm test -w server          # API only: node:test + supertest + in-memory MongoDB
-npm test -w client          # components only: Vitest + Testing Library (jsdom)
+npm test -w backend          # API only: node:test + supertest + in-memory MongoDB
+npm test -w frontend          # components only: Vitest + Testing Library (jsdom)
 npm run dev & npm run check:ui
 ```
 
@@ -318,7 +318,7 @@ npm run dev & npm run check:ui
 
 ## Deployment notes
 
-**The simplest setup is one process serving everything.** With `SERVE_CLIENT=true`, the API server also serves the built web app from `client/dist`, so the app and API share one origin (which the `SameSite=Strict` refresh cookie needs). It adds a strict Content-Security-Policy (the one inline script is allowed by its SHA-256 hash, not `unsafe-inline`), long-lived caching for hashed assets, and falls back to the app shell for client routes such as `/vault/123`.
+**The simplest setup is one process serving everything.** With `SERVE_CLIENT=true`, the API server also serves the built web app from `frontend/dist`, so the app and API share one origin (which the `SameSite=Strict` refresh cookie needs). It adds a strict Content-Security-Policy (the one inline script is allowed by its SHA-256 hash, not `unsafe-inline`), long-lived caching for hashed assets, and falls back to the app shell for client routes such as `/vault/123`.
 
 ```bash
 npm start        # builds the web app, then serves app + API together on PORT (default 4000)
@@ -328,7 +328,7 @@ npm start        # builds the web app, then serves app + API together on PORT (d
 
 ```bash
 docker build -t mindmesh .
-docker run -p 4000:4000 --env-file server/.env -v mindmesh-uploads:/app/server/uploads mindmesh
+docker run -p 4000:4000 --env-file backend/.env -v mindmesh-uploads:/app/backend/uploads mindmesh
 ```
 
 **Docker Compose (app + its own MongoDB):** `docker-compose.yml` starts Mindmesh together with a MongoDB, with the database and uploaded files kept in Docker volumes.

@@ -3,7 +3,7 @@
  * Run only when the logo changes:  node scripts/make-icons.mjs
  * Needs Microsoft Edge or Chrome (same as `npm run check:ui`); set UI_BROWSER to pick one.
  *
- * Output (client/public/icons):
+ * Output (frontend/public/icons):
  *   icon-192.png, icon-512.png   rounded tile, for the home screen / app list
  *   icon-maskable-512.png        full-bleed square with extra padding, so Android can crop it to any shape
  *   apple-touch-icon.png         180px full-bleed square (iOS rounds the corners itself)
@@ -12,7 +12,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
 
-const OUT = path.resolve('client/public/icons');
+const OUT = path.resolve('frontend/public/icons');
 const INK = '#1d1b26';
 
 // The mark is drawn on a 32x32 grid, the same one used by favicon.svg.
