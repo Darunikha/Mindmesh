@@ -653,6 +653,23 @@
 [data-theme='lab'] .mm-gnode-topic { background: var(--mm-accent-2-soft); border: 1px solid var(--mm-accent-2); color: var(--mm-accent-2); border-radius: 999px; font-family: var(--mm-font-mono); }
 [data-theme='lab'] .mm-gnode-collection { background: var(--mm-accent-3-soft); border: 1px dashed var(--mm-accent-3); color: var(--mm-accent-3); border-radius: 4px; font-family: var(--mm-font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
 .mm-gnode.selected-node { box-shadow: 0 0 0 2px var(--mm-accent); }
+
+/* Gentle drift. Edges meet at each node's centre, so keep the travel small enough
+   that the line ends stay hidden underneath. `translate` leaves `transform` alone. */
+.mm-graph .mm-gnode { animation: mm-drift 6s ease-in-out infinite alternate; }
+.mm-graph .react-flow__node:nth-child(3n) .mm-gnode { animation-duration: 7.5s; animation-delay: -2s; }
+.mm-graph .react-flow__node:nth-child(3n + 1) .mm-gnode { animation-duration: 8.5s; animation-delay: -5s; animation-direction: alternate-reverse; }
+/* Hold still while being pointed at or dragged, so it is easy to grab. */
+.mm-graph .react-flow__node:hover .mm-gnode,
+.mm-graph .react-flow__node.dragging .mm-gnode { animation-play-state: paused; }
+@keyframes mm-drift {
+  0% { translate: -4px -3px; }
+  50% { translate: 3px -5px; }
+  100% { translate: 4px 5px; }
+}
+/* Dashed links (suggestions and collections) flow along their length. */
+.mm-graph .react-flow__edge-path[style*='stroke-dasharray'] { animation: mm-flow 2.5s linear infinite; }
+@keyframes mm-flow { to { stroke-dashoffset: -60; } }
 .mm-graph .react-flow__handle.mm-center-handle {
   top: 50%;
   left: 50%;
